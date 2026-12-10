@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Certezas — Energía de Creación</title>
+<style>
+  *{box-sizing:border-box;user-select:none}
+  body{margin:0;font-family:'Segoe UI',sans-serif;color:#fff;min-height:100vh;overflow-x:hidden;background:linear-gradient(125deg,#1a0b3b,#5b1865,#b8296b,#e86f2c,#f7b733,#138a9e,#1a0b3b);background-size:300% 300%;animation:auroraFlow 14s ease infinite}
+  @keyframes auroraFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  header{text-align:center;padding:16px 14px 14px;background:rgba(18,8,42,0.62);backdrop-filter:blur(10px);border-bottom:2px solid #FFD166;box-shadow:0 4px 25px rgba(255,209,102,0.35)}
+  .kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#FFD166;font-weight:800}
+  h1{font-family:Georgia,serif;font-size:2.35rem;margin:4px 0;background:linear-gradient(90deg,#FFFDF9,#FFE082,#FF8FA3,#80FFDB,#FFFDF9);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shineText 4s linear infinite}
+  @keyframes shineText{to{background-position:200% center}}
+  .voice-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+  .btn-voice{font-size:13px;font-weight:700;padding:9px 20px;border-radius:24px;border:1.5px solid #FFD166;background:linear-gradient(135deg,#2b1055,#6a1b78);color:#FFFDF9;cursor:pointer;box-shadow:0 0 18px rgba(255,209,102,0.5);transition:transform .2s}
+  .btn-voice:hover{transform:scale(1.05)}
+  .btn-voice.speaking{background:linear-gradient(135deg,#FF5E7E,#FF9E2C);color:#1A0B3B;border-color:#fff}
+  .workspace{max-width:1300px;margin:18px auto 40px;padding:0 16px;display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media(max-width:920px){.workspace{grid-template-columns:1fr}}
+  .dock{background:rgba(24,11,54,0.75);backdrop-filter:blur(12px);border:2px solid #FFD166;border-radius:22px;padding:15px;box-shadow:0 10px 32px rgba(0,0,0,0.35)}
+  .admin-box{background:rgba(255,209,102,0.14);border:1.5px dashed #FFD166;border-radius:14px;padding:10px;margin-bottom:12px;text-align:center}
+  .upload-hero{display:block;text-align:center;background:linear-gradient(135deg,#FF5E7E,#FF9E2C,#FFD166);color:#1A0B3B;font-weight:800;font-size:12.5px;padding:10px 12px;border-radius:14px;border:1.5px solid #FFFDF9;cursor:pointer;margin-bottom:7px}
+  .btn-publish{width:100%;font-size:12px;font-weight:800;padding:9px 12px;border-radius:14px;border:1.5px solid #80FFDB;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;cursor:pointer;margin-top:6px}
+  body.published .admin-box,body.published .del-card{display:none!important}
+  .palette-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:460px;overflow-y:auto;padding:4px}
+  .sticker-card{position:relative;background:rgba(255,255,255,0.96);border:2px solid #FFD166;border-radius:16px;padding:7px;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .sticker-card:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 20px #FFD166,0 0 32px #FF5E7E}
+  .sticker-card img{width:100%;height:102px;object-fit:contain;border-radius:10px;display:block}
+  .sticker-card span{display:block;font-size:11px;font-weight:700;color:#2B124C;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .del-card{position:absolute;top:4px;right:4px;background:#e63946;color:#fff;border:none;border-radius:50%;width:21px;height:21px;font-size:13px;font-weight:bold;cursor:pointer;line-height:1;z-index:5}
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:rgba(24,11,54,0.75);backdrop-filter:blur(10px);border:2px solid #FFD166;border-radius:16px;padding:10px 14px;margin-bottom:12px}
+  .btn-act{font-size:12px;font-weight:700;padding:8px 14px;border-radius:20px;border:1.5px solid #FFD166;background:rgba(255,255,255,0.14);color:#fff;cursor:pointer}
+  .btn-gold{background:linear-gradient(135deg,#FFD166,#F79D1E);color:#1A0B3B;border:2px solid #FFFDF9;box-shadow:0 0 15px rgba(255,209,102,0.7)}
+  .canvas-board{position:relative;width:100%;height:650px;border-radius:24px;border:3px solid #FFD166;box-shadow:0 0 35px rgba(255,209,102,0.55),inset 0 0 60px rgba(255,255,255,0.28);background:radial-gradient(circle at 18% 22%,rgba(255,94,126,0.75) 0%,transparent 45%),radial-gradient(circle at 82% 25%,rgba(0,212,255,0.75) 0%,transparent 48%),radial-gradient(circle at 50% 52%,rgba(255,214,102,0.85) 0%,transparent 55%),radial-gradient(circle at 25% 82%,rgba(155,93,229,0.8) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(255,158,44,0.8) 0%,transparent 50%),linear-gradient(180deg,#2b1055 0%,#7597de 100%);overflow:hidden}
+  .golden-ring{position:absolute;width:520px;height:520px;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(255,235,150,0.65);box-shadow:0 0 40px rgba(255,215,100,0.45);animation:spinRing 28s linear infinite;pointer-events:none;z-index:1}
+  @keyframes spinRing{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .board-title{position:absolute;top:16px;left:0;right:0;text-align:center;font-family:Georgia,serif;font-size:1.75rem;font-weight:700;color:#FFFDF9;text-shadow:0 2px 12px rgba(26,11,59,0.85),0 0 20px #FFD166;letter-spacing:2px;pointer-events:none;z-index:2}
+  .star-orb{position:absolute;border-radius:50%;background:#FFFDF9;box-shadow:0 0 12px 4px #FFD166,0 0 22px 8px rgba(255,94,126,0.6);animation:twinklePop 2.4s infinite ease-in-out;pointer-events:none;z-index:1}
+  @keyframes twinklePop{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.5)}}
+  .placed-item{position:absolute;cursor:grab;z-index:5;transform-origin:center center;filter:drop-shadow(0 8px 18px rgba(18,8,42,0.45))}
+  .placed-item.selected{z-index:25;filter:drop-shadow(0 0 18px #FFD166) drop-shadow(0 0 30px #FF5E7E)}
+  .placed-item.jump{animation:magicJump .55s cubic-bezier(.22,1.25,.36,1)}
+  @keyframes magicJump{0%{transform:scale(var(--sc,1)) rotate(var(--rot,0deg))}30%{transform:scale(calc(var(--sc,1)*1.22)) rotate(calc(var(--rot,0deg) - 5deg)) translateY(-12px)}65%{transform:scale(calc(var(--sc,1)*.95)) rotate(calc(var(--rot,0deg) + 4deg))}100%{transform:scale(var(--sc,1)) rotate(var(--rot,0deg))}}
+  .placed-box{background:rgba(255,255,255,0.96);padding:7px;border-radius:18px;border:2.5px solid #FFD166;box-shadow:0 0 18px rgba(255,209,102,0.7);width:155px}
+  .placed-box img{width:100%;height:138px;object-fit:contain;display:block;border-radius:12px;pointer-events:none}
+  .note-pill{background:linear-gradient(135deg,#FFFDF9,#FFE8A3);border:2.5px solid #FF9E2C;border-radius:18px;padding:12px 16px;width:185px;font-family:Georgia,serif;font-size:16px;font-weight:700;color:#2B124C;text-align:center;box-shadow:0 0 22px rgba(255,209,102,0.85)}
+  .ctrls{display:none;position:absolute;top:-36px;left:50%;transform:translateX(-50%);background:#1A0B3B;border:1.5px solid #FFD166;border-radius:20px;padding:3px 8px;gap:4px;z-index:30;white-space:nowrap}
+  .placed-item.selected .ctrls{display:flex}
+  .ctrls button{background:none;border:none;color:#FFD166;font-size:14px;font-weight:800;cursor:pointer;padding:2px 6px}
+  .ctrls button:hover{color:#fff;transform:scale(1.2)}
+  .spark{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:999;box-shadow:0 0 10px currentColor;animation:boomSpark .85s ease-out forwards}
+  @keyframes boomSpark{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">✦ Energía de Creación • Proyecto de Vida ✦</div>
+  <h1>Tablero de Certezas</h1>
+  <div class="voice-bar">
+    <button id="btn-es" class="btn-voice" onclick="toggleAngelicaAudio()">🎙️ Escuchar mensaje y guía de Angélica</button>
+  </div>
+  <audio id="audio-angelica" hidden></audio>
+</header>
+
+<main class="workspace">
+  <aside class="dock">
+    <div class="admin-box">
+      <label class="upload-hero">
+        🖼️ 1. Cargar Imágenes Fijas (Auto-optimizadas)
+        <input type="file" accept="image/*" multiple hidden onchange="loadUserStickers(this)">
+      </label>
+      <label class="btn-act" style="display:block;font-size:11.5px;padding:8px;margin-bottom:4px">
+        🎙️ 2. Cargar Nota de Voz de Angélica (WhatsApp)
+        <input type="file" accept="audio/*" hidden onchange="loadAngelicaAudio(this)">
+      </label>
+      <button class="btn-publish" onclick="exportPublishedBoard()">💾 3. Guardar Tablero Listo (index.html)</button>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <input id="inp-decreto" type="text" placeholder="Escribe tu decreto..." style="flex:1;border-radius:14px;border:1.5px solid #FFD166;padding:7px 10px;font-size:12px;color:#1A0B3B;user-select:text">
+      <button class="btn-act btn-gold" onclick="addDecreto()" style="padding:7px 12px">+ Luz</button>
+    </div>
+
+    <label class="btn-act" style="display:block;text-align:center;margin-bottom:10px;font-size:11.5px">
+      📸 Agregar una foto mía al tablero
+      <input type="file" accept="image/*" hidden onchange="addDirectPhoto(this)">
+    </label>
+
+    <div class="palette-grid" id="palette"></div>
+  </aside>
+
+  <section>
+    <div class="toolbar">
+      <span style="font-size:12.5px;font-weight:700;color:#FFE8A3">💥 Toca una imagen para llevarla al tablero, arrástrala y gírala con ↺ ↻</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-act" onclick="clearBoard()">🧹 Limpiar</button>
+        <button class="btn-act btn-gold" onclick="downloadBoard()">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+
+    <div id="board" class="canvas-board" onclick="deselectAll(event)">
+      <div class="golden-ring"></div>
+      <div class="board-title">✦ TABLERO DE CERTEZAS ✦</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const board = document.getElementById('board');
+const palette = document.getElementById('palette');
+
+for (let i = 0; i < 42; i++) {
+  const s = document.createElement('div');
+  s.className = 'star-orb';
+  const sz = (4 + Math.random() * 6).toFixed(0) + 'px';
+  s.style.width = sz;
+  s.style.height = sz;
+  s.style.left = (3 + Math.random() * 94) + '%';
+  s.style.top = (5 + Math.random() * 90) + '%';
+  s.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's';
+  board.appendChild(s);
+}
+
+function bindPaletteCards() {
+  palette.querySelectorAll('.sticker-card').forEach(card => {
+    const img = card.querySelector('img');
+    if (img) {
+      card.onclick = ev => {
+        if (ev.target.classList.contains('del-card')) return;
+        magicBoom(ev.clientX, ev.clientY);
+        addStickerToBoard(img.src);
+      };
+    }
+    if (!card.querySelector('.del-card')) {
+      const del = document.createElement('button');
+      del.className = 'del-card';
+      del.textContent = '×';
+      del.title = 'Quitar esta imagen';
+      del.onclick = e => { e.stopPropagation(); card.remove(); };
+      card.appendChild(del);
+    }
+  });
+}
+bindPaletteCards();
+
+function loadAngelicaAudio(input) {
+  if (!input.files || !input.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('audio-angelica').src = e.target.result;
+    input.parentElement.style.background = '#0f766e';
+    input.parentElement.childNodes[0].textContent = '✅ Nota de voz de Angélica cargada';
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+function toggleAngelicaAudio() {
+  const au = document.getElementById('audio-angelica');
+  const btn = document.getElementById('btn-es');
+  if (au && au.src && au.src.startsWith('data:audio')) {
+    if (!au.paused) {
+      au.pause();
+      au.currentTime = 0;
+      btn.classList.remove('speaking');
+      btn.textContent = '🎙️ Escuchar mensaje y guía de Angélica';
+    } else {
+      au.play();
+      btn.classList.add('speaking');
+      btn.textContent = '⏸️ Pausar mensaje de Angélica';
+      au.onended = () => {
+        btn.classList.remove('speaking');
+        btn.textContent = '🎙️ Escuchar mensaje y guía de Angélica';
+      };
+    }
+    return;
+  }
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    btn.classList.remove('speaking');
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance('Hola... Qué alegría acompañarte en tu Tablero de Certezas... Toca cualquiera de las imágenes o frases de la izquierda para llenar de luz tu mapa de sueños, muévelas y gíralas a tu gusto.');
+  utter.lang = 'es-CO';
+  utter.rate = 0.9;
+  utter.pitch = 1.1;
+  btn.classList.add('speaking');
+  utter.onend = () => btn.classList.remove('speaking');
+  window.speechSynthesis.speak(utter);
+}
+
+function playMagicChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (e) {}
+}
+
+function magicBoom(x, y) {
+  playMagicChime();
+  const cols = ['#FFD166', '#FF5E7E', '#00F5D4', '#FF9E2C', '#FFFFFF', '#C77DFF'];
+  for (let i = 0; i < 22; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'spark';
+    sp.style.left = x + 'px';
+    sp.style.top = y + 'px';
+    sp.style.color = cols[i % cols.length];
+    sp.style.background = cols[i % cols.length];
+    const ang = (Math.PI * 2 * i) / 22;
+    const dist = 40 + Math.random() * 70;
+    sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    sp.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 860);
+  }
+}
+
+function compressImage(file, maxW, callback) {
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, maxW / img.width);
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      callback(c.toDataURL('image/webp', 0.82));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function loadUserStickers(input) {
+  if (!input.files || !input.files.length) return;
+  Array.from(input.files).forEach(file => {
+    compressImage(file, 360, dataUrl => {
+      const card = document.createElement('div');
+      card.className = 'sticker-card';
+      const name = file.name.replace(/\.[^.]+$/, '');
+      card.innerHTML = `<img src="${dataUrl}" alt="${name}"><span>${name}</span>`;
+      palette.appendChild(card);
+      bindPaletteCards();
+    });
+  });
+}
+
+function exportPublishedBoard() {
+  const au = document.getElementById('audio-angelica');
+  if (au) { au.pause(); au.currentTime = 0; }
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector('body').classList.add('published');
+  clone.querySelectorAll('.placed-item').forEach(el => el.remove());
+  const btnEs = clone.querySelector('#btn-es');
+  if (btnEs) {
+    btnEs.classList.remove('speaking');
+    btnEs.textContent = '🎙️ Escuchar mensaje y guía de Angélica';
+  }
+  const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+
+function addDirectPhoto(input) {
+  if (!input.files || !input.files[0]) return;
+  compressImage(input.files[0], 420, dataUrl => {
+    magicBoom(window.innerWidth / 2, window.innerHeight / 2);
+    addStickerToBoard(dataUrl);
+  });
+}
+
+function addStickerToBoard(src) {
+  const el = document.createElement('div');
+  el.className = 'placed-item jump';
+  el.dataset.scale = '1';
+  el.dataset.rot = '0';
+  el.style.left = (12 + Math.random() * 58) + '%';
+  el.style.top = (14 + Math.random() * 55) + '%';
+  el.innerHTML = `
+    <div class="ctrls">
+      <button onclick="modItem(event,this,0.15,0)" title="Agrandar">+</button>
+      <button onclick="modItem(event,this,-0.15,0)" title="Achicar">−</button>
+      <button onclick="modItem(event,this,0,-10)" title="Girar izquierda">↺</button>
+      <button onclick="modItem(event,this,0,10)" title="Girar derecha">↻</button>
+      <button onclick="delItem(event,this)" title="Quitar">×</button>
+    </div>
+    <div class="placed-box"><img src="${src}" alt=""></div>
+  `;
+  makeDraggable(el);
+  board.appendChild(el);
+  selectItem(el);
+}
+
+function addDecreto() {
+  const inp = document.getElementById('inp-decreto');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  magicBoom(window.innerWidth / 2, window.innerHeight / 2);
+  const el = document.createElement('div');
+  el.className = 'placed-item jump';
+  el.dataset.scale = '1';
+  el.dataset.rot = '0';
+  el.style.left = (20 + Math.random() * 45) + '%';
+  el.style.top = (18 + Math.random() * 45) + '%';
+  el.innerHTML = `
+    <div class="ctrls">
+      <button onclick="modItem(event,this,0.15,0)">+</button>
+      <button onclick="modItem(event,this,-0.15,0)">−</button>
+      <button onclick="modItem(event,this,0,-10)">↺</button>
+      <button onclick="modItem(event,this,0,10)">↻</button>
+      <button onclick="delItem(event,this)">×</button>
+    </div>
+    <div class="note-pill">✨ ${txt} ✨</div>
+  `;
+  makeDraggable(el);
+  board.appendChild(el);
+  selectItem(el);
+  inp.value = '';
+}
+
+function selectItem(el) {
+  document.querySelectorAll('.placed-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  el.classList.remove('jump');
+  void el.offsetWidth;
+  el.classList.add('jump');
+}
+
+function deselectAll(e) {
+  if (e.target === board) {
+    document.querySelectorAll('.placed-item').forEach(i => i.classList.remove('selected'));
+  }
+}
+
+function modItem(e, btn, dSc, dRot) {
+  e.stopPropagation();
+  const item = btn.closest('.placed-item');
+  let sc = Math.max(0.6, Math.min(2.2, parseFloat(item.dataset.scale) + dSc));
+  let rot = parseFloat(item.dataset.rot) + dRot;
+  item.dataset.scale = sc;
+  item.dataset.rot = rot;
+  item.style.setProperty('--sc', sc);
+  item.style.setProperty('--rot', rot + 'deg');
+  item.style.transform = `scale(${sc}) rotate(${rot}deg)`;
+  magicBoom(e.clientX, e.clientY);
+}
+
+function delItem(e, btn) {
+  e.stopPropagation();
+  btn.closest('.placed-item').remove();
+}
+
+function clearBoard() {
+  document.querySelectorAll('.placed-item').forEach(i => i.remove());
+}
+
+function makeDraggable(el) {
+  let drag = false, ox = 0, oy = 0;
+  const start = (cx, cy) => {
+    drag = true;
+    selectItem(el);
+    magicBoom(cx, cy);
+    const r = el.getBoundingClientRect();
+    ox = cx - r.left;
+    oy = cy - r.top;
+  };
+  const move = (cx, cy) => {
+    if (!drag) return;
+    const br = board.getBoundingClientRect();
+    const x = ((cx - br.left - ox) / br.width) * 100;
+    const y = ((cy - br.top - oy) / br.height) * 100;
+    el.style.left = Math.max(0, Math.min(82, x)).toFixed(1) + '%';
+    el.style.top = Math.max(2, Math.min(80, y)).toFixed(1) + '%';
+  };
+  el.addEventListener('mousedown', e => { if (e.target.tagName !== 'BUTTON') start(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+  window.addEventListener('mouseup', () => { drag = false; });
+  el.addEventListener('touchstart', e => { if (e.target.tagName !== 'BUTTON') start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener('touchmove', e => { if (drag) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener('touchend', () => { drag = false; });
+}
+
+function downloadBoard() {
+  document.querySelectorAll('.placed-item').forEach(i => i.classList.remove('selected'));
+  window.print();
+}
+</script>
+</body>
+</html>
